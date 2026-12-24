@@ -172,6 +172,39 @@ export function loadBrand(root) {
 			"shareDomain must be a separate domain from domain: short links and the app tell each other apart by host name",
 		);
 	}
+	if (brand.colors) {
+		const hex = /^#[0-9a-f]{6}$/;
+		const { name, scale, shades, replace } = brand.colors;
+		if (typeof name !== "string" || !/^[a-z][a-z ]*$/.test(name)) {
+			errors.push(
+				'colors.name is required: the colour in lower-case words, like "violet"',
+			);
+		}
+		if (
+			!Array.isArray(scale) ||
+			scale.length !== 12 ||
+			!scale.every((value) => hex.test(value))
+		) {
+			errors.push(
+				"colors.scale must be 12 lower-case hex colours, lightest first",
+			);
+		}
+		if (
+			!shades ||
+			COLOR_SHADES.some((shade) => !hex.test(shades[shade] ?? ""))
+		) {
+			errors.push(
+				`colors.shades needs a lower-case hex colour for each of ${COLOR_SHADES.join(", ")}`,
+			);
+		}
+		for (const [from, to] of Object.entries(replace ?? {})) {
+			if (!hex.test(from) || !hex.test(to)) {
+				errors.push(
+					`colors.replace entry is not a pair of lower-case hex colours: ${from} -> ${to}`,
+				);
+			}
+		}
+	}
 	if (errors.length) {
 		throw new Error(`brand/brand.json is invalid:\n  ${errors.join("\n  ")}`);
 	}
@@ -443,6 +476,18 @@ const DASHBOARD_NAV =
 const OG_TEMPLATE = "apps/web/lib/og/template.tsx";
 const SHARE_PAGE = "apps/web/app/s/[videoId]/page.tsx";
 const SHARE_HEADER = "apps/web/app/s/[videoId]/_components/ShareHeader.tsx";
+const TAILWIND_CONFIG = "packages/ui/style/tailwind.config.js";
+const BRAND_COLOR_SETTING =
+	"apps/web/app/(org)/dashboard/settings/organization/components/ShareableLinkBrandColor.tsx";
+const COLOR_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const COLOR_ROOT = ":root {\n\t--primary: #005cb1;\n";
+
+function colorScaleCss(brand) {
+	const variables = brand.colors.scale
+		.map((value, index) => `\t--blue-${index + 1}: ${value};\n`)
+		.join("");
+	return `:root,\n.light,\n.light-theme {\n${variables}}\n\n${COLOR_ROOT}`;
+}
 
 const PATCHES = [
 	{
@@ -530,6 +575,38 @@ const PATCHES = [
 		replace: () => "",
 	},
 	{
+		file: TAILWIND_CONFIG,
+		colors: true,
+		find: 'blue: getColorScale("blue"),',
+		replace: (brand) =>
+			`blue: { ...getColorScale("blue"), ${COLOR_SHADES.map((shade) => `${shade}: "${brand.colors.shades[shade]}"`).join(", ")} },`,
+	},
+	{
+		file: BRAND_COLOR_SETTING,
+		colors: true,
+		find: 'const CAP_PLAY_BLUE = "#3B82F6";',
+		replace: (brand) =>
+			`const CAP_PLAY_BLUE = "${brand.colors.shades[500].toUpperCase()}";`,
+	},
+	{
+		file: BRAND_COLOR_SETTING,
+		colors: true,
+		find: /Cap blue/g,
+		replace: (brand) => `Cap ${brand.colors.name}`,
+	},
+	{
+		file: "apps/web/app/globals.css",
+		colors: true,
+		find: COLOR_ROOT,
+		replace: colorScaleCss,
+	},
+	{
+		file: "apps/chrome-extension/src/popup/styles.css",
+		colors: true,
+		find: COLOR_ROOT,
+		replace: colorScaleCss,
+	},
+	{
 		file: "packages/ui/src/components/icons/Logo.tsx",
 		artwork: true,
 		find: /<GlassMark ids=\{ids\} \/>\s*\{!hideLogoName && <GlassWordmark ids=\{ids\} white=\{white\} \/>\}/,
@@ -576,6 +653,7 @@ function applyPatches(file, text, brand, counts) {
 	for (const patch of PATCHES) {
 		if (patch.file !== file) continue;
 		if (patch.artwork && !brand.artwork) continue;
+		if (patch.colors && !brand.colors) continue;
 		const found =
 			typeof patch.find === "string"
 				? out.includes(patch.find)
@@ -905,10 +983,26 @@ export function isRewritable(file) {
 	return kindOf(file) !== "binary";
 }
 
+function replaceColors(file, text, colors, counts) {
+	const table = colors?.replace;
+	if (!table || kindOf(file) === "rust") return text;
+	const pattern = new RegExp(
+		`#(?:${Object.keys(table)
+			.map((value) => value.slice(1))
+			.join("|")})(?![0-9a-fA-F])`,
+		"gi",
+	);
+	return text.replace(pattern, (match) => {
+		counts.color = (counts.color ?? 0) + 1;
+		return table[match.toLowerCase()];
+	});
+}
+
 export function transform(root, file, text, brand, notes) {
 	const counts = {};
 	let out = applyPatches(file, text, brand, counts);
 	out = replaceInlineLogos(file, out, brand.artwork, counts);
+	out = replaceColors(file, out, brand.colors, counts);
 	for (const rule of tokenRules(brand)) {
 		out = out.replace(rule.pattern, (...args) => {
 			counts[rule.name] = (counts[rule.name] ?? 0) + 1;

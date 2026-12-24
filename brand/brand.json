@@ -23,5 +23,44 @@
 		}
 	},
 	"protectedPhrases": [],
-	"legalName": "Actovision IT Solutions Pvt Ltd"
+	"legalName": "Actovision IT Solutions Pvt Ltd",
+	"colors": {
+		"name": "violet",
+		"scale": [
+			"#fdfcfe",
+			"#faf7ff",
+			"#f4eefe",
+			"#eee3ff",
+			"#e6d6ff",
+			"#dbc4ff",
+			"#cdaefa",
+			"#bb90f4",
+			"#9a15fa",
+			"#8e01e9",
+			"#821ed1",
+			"#43176b"
+		],
+		"shades": {
+			"50": "#f9f6fe",
+			"100": "#f1e9fe",
+			"200": "#e6d6fe",
+			"300": "#d4b6ff",
+			"400": "#bc86ff",
+			"500": "#aa57fe",
+			"600": "#9a15fa",
+			"700": "#8101d5",
+			"800": "#6c00b3",
+			"900": "#581390",
+			"950": "#3c0068"
+		},
+		"replace": {
+			"#4785ff": "#9a15fa",
+			"#adc9ff": "#d4bbfa",
+			"#9bc4ff": "#cfb2fa",
+			"#3588ff": "#aa59ff",
+			"#005cb1": "#8500db",
+			"#004c93": "#7300be",
+			"#003b73": "#6100a2"
+		}
+	}
 }

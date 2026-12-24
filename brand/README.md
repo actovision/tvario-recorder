@@ -5,7 +5,7 @@ This repository is a modified version of [Cap](https://github.com/CapSoftware/Ca
 ## Files
 
 - `upstream-base`: the Cap commit this repository is based on. `scripts/brand/update.sh` reads and updates it.
-- `brand.json`: the brand. Name, legal company name, domains, support and admin email, desktop identifiers.
+- `brand.json`: the brand. Name, legal company name, domains, support and admin email, desktop identifiers, interface colours.
 - `logo/source.png`: the logo, mark on the left and wordmark on the right, on a white background.
 - `artwork.json` and most of `overrides/`: generated from the logo by `node scripts/brand/artwork.mjs`. Run it again after changing the logo, and commit what it writes. `logo/preview.png` shows the result.
 - `overrides/`: files copied over the checkout as they are, at the same path as the Cap file they replace. Files you add by hand sit next to the generated ones.
@@ -87,7 +87,18 @@ Marketing and docs pages are renamed mechanically. Their claims, prices and comp
 
 The logo is embedded as a PNG because the source is a PNG. A vector original would stay sharp at any size; swapping it in means changing `artwork.mjs`.
 
-Not generated: the macOS disk-image background and the two Windows installer bitmaps (`check.mjs` lists them), the interface colours (still Cap's blue), and Cap's marketing and store-listing images.
+Not generated: the macOS disk-image background and the two Windows installer bitmaps (`check.mjs` lists them), and Cap's marketing and store-listing images.
+
+## Interface colours
+
+`colors` in `brand.json` replaces Cap's blue in the web app, the shared interface components and the Chrome extension. Leave it out to keep Cap's blue.
+
+- `name`: what the colour is called in text, such as `violet`. The organisation settings say "Share pages and embeds use <brand> <name>."
+- `scale`: twelve steps, lightest first, in place of the numbered blue scale (`bg-blue-9`, `var(--blue-9)`). Step 9 is the solid brand colour, 10 its hover, 11 and 12 are for text.
+- `shades`: 50 to 950, in place of Tailwind's blue (`bg-blue-600`, `text-blue-500`). White text has to stay readable on 600 and darker.
+- `replace`: exact colours of Cap's to swap for yours wherever they are written out, such as Cap's brand blue `#4785ff`.
+
+Colours people pick for their own content are left alone: folder colours, avatar colours and drawing tools stay as Cap has them. So does the desktop app's Rust code; its colours have not been changed or checked.
 
 ## Edits to Cap's code
 
