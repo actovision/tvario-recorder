@@ -442,6 +442,7 @@ const DASHBOARD_NAV =
 	"apps/web/app/(org)/dashboard/_components/Navbar/Items.tsx";
 const OG_TEMPLATE = "apps/web/lib/og/template.tsx";
 const SHARE_PAGE = "apps/web/app/s/[videoId]/page.tsx";
+const SHARE_HEADER = "apps/web/app/s/[videoId]/_components/ShareHeader.tsx";
 
 const PATCHES = [
 	{
@@ -517,6 +518,16 @@ const PATCHES = [
 		find: "<AuthorizedContent video={data.video} searchParams={searchParams} />\n",
 		replace: () =>
 			"<AuthorizedContent video={data.video} searchParams={searchParams} />\n\t\t\t\t\t<BrandSourceNotice />\n",
+	},
+	{
+		file: SHARE_HEADER,
+		find: /(?:\/\*\*(?:(?!\*\/)[\s\S])*?\*\/\n)?const SIGNED_OUT_LINKS = \[[\s\S]*?\];\n\n?/,
+		replace: () => "",
+	},
+	{
+		file: SHARE_HEADER,
+		find: /[ \t]*<div className="hidden items-center gap-5 md:flex">\s*\{SIGNED_OUT_LINKS\.map\([\s\S]*?\)\)\}\s*<\/div>\n/,
+		replace: () => "",
 	},
 	{
 		file: "packages/ui/src/components/icons/Logo.tsx",
