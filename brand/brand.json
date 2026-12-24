@@ -1,0 +1,27 @@
+{
+	"name": "TVARIO",
+	"recordingNoun": {
+		"singular": "TVARIO",
+		"plural": "Recordings"
+	},
+	"domain": "tvario.actovision.com",
+	"shareDomain": "link.actovision.com",
+	"supportEmail": "hello@actovision.com",
+	"adminEmail": "admin@actovision.com",
+	"hosts": {},
+	"links": {
+		"discord": "link.actovision.com/discord"
+	},
+	"sourceRepo": "github.com/actovision/tvario-recorder",
+	"desktop": {
+		"bundleIdPrefix": "com.actovision.tvario",
+		"binaryName": "TVARIO",
+		"deepLinkScheme": "tvario",
+		"updater": {
+			"crabnebulaApp": "your-org/your-app",
+			"pubkey": ""
+		}
+	},
+	"protectedPhrases": [],
+	"legalName": "Actovision IT Solutions Pvt Ltd"
+}

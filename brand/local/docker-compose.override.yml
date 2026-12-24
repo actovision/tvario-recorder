@@ -1,0 +1,40 @@
+services:
+  cap-web:
+    container_name: ${STACK_NAME}-web
+    image: ${STACK_NAME}-web:local
+    build:
+      context: .
+      dockerfile: ${LOCAL_STACK_DIR}/Dockerfile.web
+      args:
+        SHARP_VERSION: ${SHARP_VERSION}
+        FFMPEG_STATIC_VERSION: ${FFMPEG_STATIC_VERSION}
+    environment:
+      PORT: ${LOCAL_PORT}
+      MEDIA_SERVER_WEBHOOK_URL: http://cap-web:${LOCAL_PORT}
+    ports: !override
+      - "127.0.0.1:${LOCAL_PORT}:${LOCAL_PORT}"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:${LOCAL_PORT}/login"]
+
+  media-server:
+    container_name: ${STACK_NAME}-media-server
+    image: ${STACK_NAME}-media-server:local
+
+  mysql:
+    container_name: ${STACK_NAME}-mysql
+
+  minio:
+    container_name: ${STACK_NAME}-minio
+
+  minio-setup:
+    container_name: ${STACK_NAME}-minio-setup
+
+volumes:
+  cap-mysql-data:
+    name: ${STACK_NAME}-mysql-data
+  cap-minio-data:
+    name: ${STACK_NAME}-minio-data
+
+networks:
+  cap-network:
+    name: ${STACK_NAME}-network
