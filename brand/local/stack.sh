@@ -30,7 +30,17 @@ standalone="$branded/apps/web/.next/standalone"
 if [[ "${1:-}" == "build-web" ]]; then
 	(
 		cd "$branded"
-		NEXT_PUBLIC_DOCKER_BUILD=true NEXT_PUBLIC_WEB_URL="$CAP_URL" bun run build:web
+		# Some pages load the sign-in settings while the site is compiled, which
+		# checks that the required server settings exist. These stand-ins only
+		# satisfy that check: nothing connects to them, and the running
+		# container gets the real values from docker-compose.yml.
+		DATABASE_URL="${DATABASE_URL:-mysql://build:build@127.0.0.1:1/build}" \
+			WEB_URL="${WEB_URL:-$CAP_URL}" \
+			NEXTAUTH_URL="${NEXTAUTH_URL:-$CAP_URL}" \
+			NEXTAUTH_SECRET="${NEXTAUTH_SECRET:-build-time-placeholder}" \
+			CAP_AWS_BUCKET="${CAP_AWS_BUCKET:-build}" \
+			CAP_AWS_REGION="${CAP_AWS_REGION:-us-east-1}" \
+			NEXT_PUBLIC_DOCKER_BUILD=true NEXT_PUBLIC_WEB_URL="$CAP_URL" bun run build:web
 	)
 	shift
 	set -- build cap-web "$@"
