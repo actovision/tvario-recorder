@@ -441,6 +441,7 @@ const ADD_ONS_SUMMARY =
 const DASHBOARD_NAV =
 	"apps/web/app/(org)/dashboard/_components/Navbar/Items.tsx";
 const OG_TEMPLATE = "apps/web/lib/og/template.tsx";
+const SHARE_PAGE = "apps/web/app/s/[videoId]/page.tsx";
 
 const PATCHES = [
 	{
@@ -504,6 +505,18 @@ const PATCHES = [
 		file: DASHBOARD_NAV,
 		find: /<p className="px-3 mt-1 text-\[11px\] truncate text-gray-9">\s*Cap Software, Inc\. \{new Date\(\)\.getFullYear\(\)\}\s*<\/p>/,
 		replace: () => "<BrandAbout />",
+	},
+	{
+		file: SHARE_PAGE,
+		find: 'import { PasswordGate } from "./_components/PasswordGate";\n',
+		replace: () =>
+			'import { BrandSourceNotice } from "./_components/BrandSourceNotice";\nimport { PasswordGate } from "./_components/PasswordGate";\n',
+	},
+	{
+		file: SHARE_PAGE,
+		find: "<AuthorizedContent video={data.video} searchParams={searchParams} />\n",
+		replace: () =>
+			"<AuthorizedContent video={data.video} searchParams={searchParams} />\n\t\t\t\t\t<BrandSourceNotice />\n",
 	},
 	{
 		file: "packages/ui/src/components/icons/Logo.tsx",

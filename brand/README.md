@@ -94,6 +94,7 @@ Not generated: the macOS disk-image background and the two Windows installer bit
 `apply.mjs` also makes a few exact edits, listed in `PATCHES` in `scripts/brand/lib.mjs`. Each one stops the run with an error if Cap changes the code it targets.
 
 - The dashboard footer shows `legalName` and an About link. The dialog it opens (`overrides/.../Navbar/BrandAbout.tsx`) says the product is based on Cap, shows Cap's copyright, and links to `sourceRepo` and the licence. AGPLv3 asks for the copyright notice, a notice that the work was modified and an offer of the source, so keep the dialog reachable unless a lawyer tells you otherwise.
+- Public share pages get a footer line with `legalName` and a "Source code" link to `sourceRepo` (`overrides/.../s/[videoId]/_components/BrandSourceNotice.tsx`). People who only watch a recording are users too, so they are offered the source as well.
 - "Cap Software, Inc." becomes `legalName` everywhere else, except the copyright line in the desktop About box.
 - Removed from the dashboard: the signed HIPAA agreement add-on, the compliance card (SOC 2, ISO 27001, HIPAA) and two tiles of the upgrade dialog (commercial licence, compliance). They state Cap's certifications and offers, not yours.
 - The speech dictionary's built-in spellings that sound like "Cap" are dropped.
